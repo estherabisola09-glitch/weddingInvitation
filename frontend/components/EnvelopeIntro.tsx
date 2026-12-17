@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function EnvelopeIntro({ onOpen }: { onOpen: () => void }) {
@@ -15,18 +16,44 @@ export default function EnvelopeIntro({ onOpen }: { onOpen: () => void }) {
   return (
     <AnimatePresence>
       <motion.div
-        className="fixed inset-0 z-[999] flex items-center justify-center"
-        style={{
-          background: "linear-gradient(160deg, #F5E6C3 0%, #EFD9B8 45%, #E8B4B8 100%)",
-        }}
+        className="fixed inset-0 z-[999] flex items-center justify-center overflow-hidden"
         initial={{ opacity: 1 }}
-        animate={opened ? { opacity: 0 } : { opacity: 1 }}
+        animate={{ opacity: opened ? 0 : 1 }}
         transition={{ duration: 1, delay: opened ? 1.5 : 0 }}
         style={{ pointerEvents: opened ? "none" : "auto" }}
       >
+        {/* Photo backdrop — same flat-lay palette as the card/envelope shapes below,
+            so it reads as one surface instead of a separate background image */}
+        <motion.div
+          className="absolute inset-0 z-0"
+          initial={{ scale: 1.08, opacity: 0.9 }}
+          animate={{
+            scale: opened ? 1.18 : 1.08,
+            opacity: opened ? 0.35 : 0.9,
+          }}
+          transition={{ duration: opened ? 1.9 : 1.2, ease: [0.2, 0.8, 0.2, 1] }}
+        >
+          <Image
+            src="/images/envelope-flatlay.jpg"
+            alt=""
+            fill
+            priority
+            className="object-cover"
+          />
+          {/* soft cream/blush wash so the card + type stay legible over the photo */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(160deg, rgba(245,230,195,0.72) 0%, rgba(239,217,184,0.6) 45%, rgba(232,180,184,0.55) 100%)",
+            }}
+          />
+        </motion.div>
+
         <div
           onClick={handleClick}
-          className="relative w-[min(380px,84vw)] h-[min(480px,64vh)] cursor-pointer"
+          className="relative z-[1] w-[min(380px,84vw)] h-[min(480px,64vh)] cursor-pointer"
+          style={{ perspective: 1200 }}
         >
           {/* Letter */}
           <motion.div
@@ -39,24 +66,36 @@ export default function EnvelopeIntro({ onOpen }: { onOpen: () => void }) {
 
             <motion.div
               className="text-[0.62rem] tracking-[0.35em] uppercase text-gold"
-              animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 10 }}
-              transition={{ duration: 0.6, delay: 1.5 }}
+              animate={
+                opened
+                  ? { opacity: 1, y: [16, -6, 3, -2, 0], rotate: [0, -5, 4, -2, 0] }
+                  : { opacity: 0, y: 10, rotate: 0 }
+              }
+              transition={{ duration: 0.9, delay: 1.5, ease: "easeOut" }}
             >
-              Together with their families
+              {/* Together with their families */}
             </motion.div>
 
             <motion.div
               className="font-serif italic text-[clamp(1.5rem,6.5vw,2rem)] text-blush mt-4"
-              animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 10 }}
-              transition={{ duration: 0.7, delay: 1.8 }}
+              animate={
+                opened
+                  ? { opacity: 1, y: [18, -8, 4, -2, 0], rotate: [0, 5, -4, 2, 0] }
+                  : { opacity: 0, y: 10, rotate: 0 }
+              }
+              transition={{ duration: 0.9, delay: 1.8, ease: "easeOut" }}
             >
               We&apos;ve decided on forever
             </motion.div>
 
             <motion.div
               className="font-serif font-medium text-[clamp(1.8rem,8vw,2.4rem)] text-moss mt-3"
-              animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 10 }}
-              transition={{ duration: 0.7, delay: 2.1 }}
+              animate={
+                opened
+                  ? { opacity: 1, y: [20, -10, 5, -2, 0], scale: [0.9, 1.06, 0.98, 1], rotate: [0, -4, 3, -1, 0] }
+                  : { opacity: 0, y: 10, scale: 1, rotate: 0 }
+              }
+              transition={{ duration: 1, delay: 2.1, ease: "easeOut" }}
             >
               Victory &amp; Tamilore
             </motion.div>
@@ -69,8 +108,12 @@ export default function EnvelopeIntro({ onOpen }: { onOpen: () => void }) {
 
             <motion.div
               className="mt-5 text-[0.6rem] tracking-[0.25em] uppercase text-moss/70"
-              animate={{ opacity: opened ? 1 : 0 }}
-              transition={{ duration: 0.6, delay: 2.6 }}
+              animate={
+                opened
+                  ? { opacity: 1, y: [10, -4, 2, 0], rotate: [0, -3, 2, 0] }
+                  : { opacity: 0, y: 0, rotate: 0 }
+              }
+              transition={{ duration: 0.7, delay: 2.6, ease: "easeOut" }}
             >
               Tap to open
             </motion.div>
@@ -91,12 +134,16 @@ export default function EnvelopeIntro({ onOpen }: { onOpen: () => void }) {
             }}
           />
 
-          {/* Top flap */}
+          {/* Top flap ("V") — sits above the letter while closed, then flips back
+              and drops behind it so it stops covering the words once opened */}
           <motion.div
-            className="absolute left-0 right-0 top-0 h-1/2 z-[4] origin-top"
+            className="absolute left-0 right-0 top-0 h-1/2 origin-top"
             style={{
               clipPath: "polygon(0 0, 100% 0, 50% 100%)",
               background: "linear-gradient(160deg, #F0DCB8, #E8B4B8)",
+              transformStyle: "preserve-3d",
+              backfaceVisibility: "hidden",
+              zIndex: opened ? 0 : 4,
             }}
             animate={{ rotateX: opened ? 180 : 0 }}
             transition={{ duration: 0.9, ease: [0.6, -0.15, 0.2, 1.2] }}

@@ -28,33 +28,37 @@ type Venue = {
   label: string;
   name: string;
   address: string;
-  mapQuery: string;
-  directionsQuery: string;
 };
 
+// Real venues in Asaba, Delta State — verify phone/booking details before publishing.
 const venues: Venue[] = [
   {
-    label: "Day One",
-    name: "The Grand Atrium",
-    address: "12 Adeola Odeku Street, Victoria Island, Lagos",
-    mapQuery: "Victoria%20Island%2C%20Lagos",
-    directionsQuery: "The+Grand+Atrium+Victoria+Island+Lagos",
+    label: "Day One - Welcome Dinner",
+    name: "Best Western Plus Elomaz Hotel",
+    address: "Plot 22 A/B-27 Core Area, DBS Road, GRA, Asaba, Delta State, Nigeria",
   },
   {
     label: "Day Two - Ceremony",
-    name: "St. Augustine's Cathedral",
-    address: "4 Awolowo Road, Ikoyi, Lagos",
-    mapQuery: "Ikoyi%2C%20Lagos",
-    directionsQuery: "St+Augustine%27s+Cathedral+Ikoyi+Lagos",
+    name: "St. Joseph Pro-Cathedral, Asaba",
+    address: "Oshimili South LGA, Asaba, Delta State, Nigeria",
   },
   {
     label: "Day Two - Reception",
-    name: "The Pearl Ballroom, Eko Hotel",
-    address: "Plot 1415 Adetokunbo Ademola Street, Victoria Island, Lagos",
-    mapQuery: "Eko%20Hotel%2C%20Victoria%20Island%2C%20Lagos",
-    directionsQuery: "Eko+Hotel+Victoria+Island+Lagos",
+    name: "Orchid Hotels & Event Center",
+    address: "Asaba, Delta State, Nigeria",
   },
 ];
+
+// Google's no-API-key embed just needs a URL-encoded query — building it from
+// the address in one place avoids the mapQuery/directionsQuery drift that was
+// causing the broken iframe before.
+function mapEmbedSrc(address: string) {
+  return `https://www.google.com/maps?q=${encodeURIComponent(address)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+}
+
+function directionsHref(address: string) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
+}
 
 export default function Venues() {
   return (
@@ -86,12 +90,12 @@ export default function Venues() {
               <div className="text-[0.88rem] text-ink/70 mt-2.5 leading-[1.6]">
                 {v.address}
               </div>
-              <a>
+              <a
                 target="_blank"
                 rel="noopener"
-                href={"https://www.google.com/maps/dir/?api=1&destination=" + v.directionsQuery}
+                href={directionsHref(v.address)}
                 className="inline-block mt-4.5 self-start px-6.5 py-2.5 border border-blush text-blush text-[0.7rem] tracking-[0.2em] uppercase rounded-sm transition-colors hover:bg-blush hover:text-cream"
-              
+              >
                 Get Directions
               </a>
             </div>
@@ -99,7 +103,7 @@ export default function Venues() {
               <iframe
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                src={"https://maps.google.com/maps?q=" + v.mapQuery + "&t=&z=14&ie=UTF8&iwloc=&output=embed"}
+                src={mapEmbedSrc(v.address)}
                 className="w-full h-full min-h-[240px] border-0 block"
               />
             </div>
